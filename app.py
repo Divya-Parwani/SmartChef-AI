@@ -954,7 +954,7 @@ def debug_credentials():
 # ─────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    port  = int(os.getenv("FLASK_PORT", 5000))
+    port = int(os.environ.get("PORT", os.getenv("FLASK_PORT", 5000)))
     debug = os.getenv("FLASK_DEBUG", "True").lower() == "true"
 
     _check_credentials()   # Print diagnostic table before starting
