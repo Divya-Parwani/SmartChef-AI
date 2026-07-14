@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }} – AI Culinary Assistant</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- App Styles -->
+  <link href="/static/css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║         SIDEBAR NAV         ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-fire"></i></div>
+    <div class="brand-text">
+      <span class="brand-name">SmartChef</span>
+      <span class="brand-ai">AI</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-view="chat">
+      <i class="bi bi-chat-dots-fill"></i><span>Chef Chat</span>
+    </a>
+    <a href="#" class="nav-item" data-view="recipes">
+      <i class="bi bi-journal-bookmark-fill"></i><span>Recipe Generator</span>
+    </a>
+    <a href="#" class="nav-item" data-view="mealplan">
+      <i class="bi bi-calendar3-week-fill"></i><span>Meal Planner</span>
+    </a>
+    <a href="#" class="nav-item" data-view="shopping">
+      <i class="bi bi-cart3"></i><span>Shopping List</span>
+    </a>
+    <a href="#" class="nav-item" data-view="nutrition">
+      <i class="bi bi-heart-pulse-fill"></i><span>Nutrition</span>
+    </a>
+    <a href="#" class="nav-item" data-view="leftovers">
+      <i class="bi bi-recycle"></i><span>Use Leftovers</span>
+    </a>
+    <a href="#" class="nav-item" data-view="timer">
+      <i class="bi bi-stopwatch-fill"></i><span>Cooking Timer</span>
+    </a>
+    <a href="#" class="nav-item" data-view="profile">
+      <i class="bi bi-person-circle"></i><span>My Profile</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="theme-toggle" id="themeToggle" title="Toggle dark mode">
+      <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+      <span id="themeLabel">Dark Mode</span>
+    </button>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════╗ -->
+<!-- ║         MAIN CONTENT        ║ -->
+<!-- ╚══════════════════════════════╝ -->
+<div class="main-wrapper">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="topbar-title" id="topbarTitle">
+      <i class="bi bi-chat-dots-fill"></i> Chef Chat
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm btn-outline-secondary" id="clearChatBtn" title="Clear conversation">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+      <div class="agent-badge">
+        <div class="agent-dot"></div>
+        <span id="agentName">{{ agent_name }}</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── VIEW: CHAT ── -->
+  <section class="view active" id="view-chat">
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages">
+        <!-- Welcome message injected by JS -->
+      </div>
+      <div class="chat-input-area">
+        <div class="quick-prompts" id="quickPrompts">
+          <button class="quick-btn" data-prompt="What can I make with chicken, tomatoes, and onions?">🍗 Chicken recipe</button>
+          <button class="quick-btn" data-prompt="Create a healthy vegetarian breakfast for 2 people">🥗 Veg breakfast</button>
+          <button class="quick-btn" data-prompt="Give me a quick 20-minute dinner recipe">⚡ Quick dinner</button>
+          <button class="quick-btn" data-prompt="Suggest a high-protein post-workout meal">💪 High protein</button>
+          <button class="quick-btn" data-prompt="What are some traditional South Indian breakfast recipes?">🇮🇳 South Indian</button>
+          <button class="quick-btn" data-prompt="I need a keto-friendly lunch recipe under 400 calories">🥑 Keto lunch</button>
+        </div>
+        <div class="input-row">
+          <textarea
+            id="chatInput"
+            class="chat-input"
+            placeholder="Ask Chef {{ agent_name }} anything about cooking..."
+            rows="1"
+          ></textarea>
+          <button class="send-btn" id="sendBtn">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VIEW: RECIPE GENERATOR ── -->
+  <section class="view" id="view-recipes">
+    <div class="content-panel">
+      <div class="panel-header">
+        <h2><i class="bi bi-journal-bookmark-fill"></i> Recipe Generator</h2>
+        <p>Tell us what you have and we'll craft the perfect recipe for you.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="form-card">
+            <h5 class="form-card-title"><i class="bi bi-sliders"></i> Recipe Preferences</h5>
+            <div class="mb-3">
+              <label class="form-label">Available Ingredients</label>
+              <textarea class="form-control" id="rec-ingredients" rows="3"
+                placeholder="e.g. chicken, tomatoes, onions, garlic, rice..."></textarea>
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label">Diet Type</label>
+                <select class="form-select" id="rec-diet">
+                  <option value="none">No restriction</option>
+                  <option value="vegetarian">Vegetarian</option>
+                  <option value="vegan">Vegan</option>
+                  <option value="jain">Jain</option>
+                  <option value="gluten_free">Gluten-Free</option>
+                  <option value="keto">Keto</option>
+                  <option value="diabetic_friendly">Diabetic-Friendly</option>
+                  <option value="high_protein">High-Protein</option>
+                  <option value="low_calorie">Low Calorie</option>
+                  <option value="paleo">Paleo</option>
+                  <option value="mediterranean">Mediterranean</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Meal Type</label>
+                <select class="form-select" id="rec-mealtype">
+                  <option value="any">Any</option>
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
+                  <option value="dinner">Dinner</option>
+                  <option value="snack">Snack</option>
+                  <option value="dessert">Dessert</option>
+                  <option value="appetizer">Appetizer</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Cuisine</label>
+                <select class="form-select" id="rec-cuisine">
+                  <option value="any">Any Cuisine</option>
+                  <option value="North Indian">North Indian</option>
+                  <option value="South Indian">South Indian</option>
+                  <option value="Punjabi">Punjabi</option>
+                  <option value="Bengali">Bengali</option>
+                  <option value="Gujarati">Gujarati</option>
+                  <option value="Rajasthani">Rajasthani</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="Italian">Italian</option>
+                  <option value="Mexican">Mexican</option>
+                  <option value="Mediterranean">Mediterranean</option>
+                  <option value="Chinese">Chinese</option>
+                  <option value="Thai">Thai</option>
+                  <option value="Middle Eastern">Middle Eastern</option>
+                  <option value="American">American</option>
+                  <option value="French">French</option>
+                  <option value="Japanese">Japanese</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Skill Level</label>
+                <select class="form-select" id="rec-skill">
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Servings</label>
+                <input type="number" class="form-control" id="rec-servings" value="2" min="1" max="20" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Max Time (min)</label>
+                <input type="number" class="form-control" id="rec-time" value="60" min="5" max="480" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Calorie Target</label>
+                <input type="number" class="form-control" id="rec-calories" placeholder="e.g. 500" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Allergies</label>
+                <input type="text" class="form-control" id="rec-allergies" placeholder="e.g. nuts, dairy" />
+              </div>
+            </div>
+            <button class="btn btn-primary w-100 mt-4" id="generateRecipeBtn">
+              <i class="bi bi-magic"></i> Generate Recipe
+            </button>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="result-card" id="recipeResult">
+            <div class="result-placeholder">
+              <div class="placeholder-icon">🍳</div>
+              <h5>Your recipe will appear here</h5>
+              <p>Fill in your preferences and click <strong>Generate Recipe</strong></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VIEW: MEAL PLANNER ── -->
+  <section class="view" id="view-mealplan">
+    <div class="content-panel">
+      <div class="panel-header">
+        <h2><i class="bi bi-calendar3-week-fill"></i> Weekly Meal Planner</h2>
+        <p>Get a personalized 7-day meal plan with grocery list included.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="form-card">
+            <h5 class="form-card-title"><i class="bi bi-sliders"></i> Plan Settings</h5>
+            <div class="mb-3">
+              <label class="form-label">Diet Type</label>
+              <select class="form-select" id="mp-diet">
+                <option value="balanced">Balanced</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="jain">Jain</option>
+                <option value="keto">Keto</option>
+                <option value="diabetic_friendly">Diabetic-Friendly</option>
+                <option value="high_protein">High-Protein</option>
+                <option value="mediterranean">Mediterranean</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Daily Calories</label>
+              <input type="number" class="form-control" id="mp-calories" value="2000" min="1000" max="4000" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Number of People</label>
+              <input type="number" class="form-control" id="mp-people" value="2" min="1" max="10" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Budget Level</label>
+              <select class="form-select" id="mp-budget">
+                <option value="budget-friendly">Budget-Friendly</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="premium">Premium</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Special Preferences</label>
+              <input type="text" class="form-control" id="mp-preferences" placeholder="e.g. no mushrooms, love spicy food" />
+            </div>
+            <button class="btn btn-primary w-100" id="generateMealPlanBtn">
+              <i class="bi bi-calendar-check"></i> Generate Meal Plan
+            </button>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="result-card" id="mealPlanResult">
+            <div class="result-placeholder">
+              <div class="placeholder-icon">📅</div>
+              <h5>Your 7-day meal plan will appear here</h5>
+              <p>Configure your preferences and click <strong>Generate Meal Plan</strong></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VIEW: SHOPPING LIST ── -->
+  <section class="view" id="view-shopping">
+    <div class="content-panel">
+      <div class="panel-header">
+        <h2><i class="bi bi-cart3"></i> Smart Shopping List</h2>
+        <p>Generate a categorized grocery list for any meal or plan.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="form-card">
+            <h5 class="form-card-title"><i class="bi bi-list-check"></i> List Settings</h5>
+            <div class="mb-3">
+              <label class="form-label">Recipes / Meals</label>
+              <textarea class="form-control" id="sl-recipes" rows="4"
+                placeholder="e.g. Dal Makhani, Paneer Butter Masala, Biryani, Khichdi"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Servings per Recipe</label>
+              <input type="number" class="form-control" id="sl-servings" value="4" min="1" max="20" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Budget Level</label>
+              <select class="form-select" id="sl-budget">
+                <option value="budget-friendly">Budget-Friendly</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="premium">Premium</option>
+              </select>
+            </div>
+            <button class="btn btn-primary w-100" id="generateShoppingBtn">
+              <i class="bi bi-cart-plus"></i> Generate Shopping List
+            </button>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="result-card" id="shoppingResult">
+            <div class="result-placeholder">
+              <div class="placeholder-icon">🛒</div>
+              <h5>Your shopping list will appear here</h5>
+              <p>Enter your recipes and click <strong>Generate Shopping List</strong></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VIEW: NUTRITION ── -->
+  <section class="view" id="view-nutrition">
+    <div class="content-panel">
+      <div class="panel-header">
+        <h2><i class="bi bi-heart-pulse-fill"></i> Nutrition Analyzer</h2>
+        <p>Get detailed nutritional information for any food or recipe.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="form-card">
+            <h5 class="form-card-title"><i class="bi bi-search"></i> Analyze Food</h5>
+            <div class="mb-3">
+              <label class="form-label">Food / Recipe</label>
+              <textarea class="form-control" id="nut-food" rows="4"
+                placeholder="e.g. Dal Tadka with 2 cups cooked rice&#10;&#10;or paste a full recipe here..."></textarea>
+            </div>
+            <button class="btn btn-primary w-100" id="analyzeNutritionBtn">
+              <i class="bi bi-bar-chart-fill"></i> Analyze Nutrition
+            </button>
+
+            <hr class="my-4" />
+
+            <h5 class="form-card-title"><i class="bi bi-arrow-left-right"></i> Substitutions</h5>
+            <div class="mb-3">
+              <label class="form-label">Ingredient to Replace</label>
+              <input type="text" class="form-control" id="sub-ingredient" placeholder="e.g. butter" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Reason</label>
+              <input type="text" class="form-control" id="sub-reason" placeholder="e.g. vegan, lower calories" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Recipe Context (optional)</label>
+              <input type="text" class="form-control" id="sub-recipe" placeholder="e.g. chocolate cake" />
+            </div>
+            <button class="btn btn-success w-100" id="getSubstitutionsBtn">
+              <i class="bi bi-arrow-left-right"></i> Find Substitutes
+            </button>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="result-card mb-4" id="nutritionResult">
+            <div class="result-placeholder">
+              <div class="placeholder-icon">📊</div>
+              <h5>Nutritional analysis will appear here</h5>
+            </div>
+          </div>
+          <div class="result-card" id="substitutionResult">
+            <div class="result-placeholder">
+              <div class="placeholder-icon">🔄</div>
+              <h5>Ingredient substitutions will appear here</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VIEW: LEFTOVERS ── -->
+  <section class="view" id="view-leftovers">
+    <div class="content-panel">
+      <div class="panel-header">
+        <h2><i class="bi bi-recycle"></i> Leftover Chef</h2>
+        <p>Zero food waste! Tell us what's left and we'll create delicious new dishes.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="form-card">
+            <h5 class="form-card-title"><i class="bi bi-box2"></i> Your Leftovers</h5>
+            <div class="mb-3">
+              <label class="form-label">Leftover Ingredients</label>
+              <textarea class="form-control" id="lf-leftovers" rows="4"
+                placeholder="e.g. cooked rice, boiled potatoes, leftover dal, some vegetables..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Diet Type</label>
+              <select class="form-select" id="lf-diet">
+                <option value="none">No restriction</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="gluten_free">Gluten-Free</option>
+              </select>
+            </div>
+            <button class="btn btn-primary w-100" id="getLeftoverRecipesBtn">
+              <i class="bi bi-lightbulb-fill"></i> Get Recipe Ideas
+            </button>
+          </div>
+
+          <div class="info-card mt-4">
+            <h6><i class="bi bi-info-circle"></i> Did you know?</h6>
+            <p>About 1/3 of all food produced globally is wasted. By using leftovers creatively, you can save money and reduce your environmental footprint! 🌱</p>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="result-card" id="leftoverResult">
+            <div class="result-placeholder">
+              <div class="placeholder-icon">♻️</div>
+              <h5>Creative leftover recipes will appear here</h5>
+              <p>List your leftovers and get 3 creative recipe ideas!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VIEW: COOKING TIMER ── -->
+  <section class="view" id="view-timer">
+    <div class="content-panel">
+      <div class="panel-header">
+        <h2><i class="bi bi-stopwatch-fill"></i> Cooking Timer</h2>
+        <p>Multi-timer support to keep all your dishes on track.</p>
+      </div>
+
+      <div class="row g-4 justify-content-center">
+        <div class="col-lg-6">
+          <div class="form-card text-center">
+            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            <div class="timer-label" id="timerLabel">Ready to cook!</div>
+
+            <div class="row g-2 my-3">
+              <div class="col-4">
+                <label class="form-label small">Hours</label>
+                <input type="number" class="form-control text-center" id="timerHours" value="0" min="0" max="23" />
+              </div>
+              <div class="col-4">
+                <label class="form-label small">Minutes</label>
+                <input type="number" class="form-control text-center" id="timerMinutes" value="25" min="0" max="59" />
+              </div>
+              <div class="col-4">
+                <label class="form-label small">Seconds</label>
+                <input type="number" class="form-control text-center" id="timerSeconds" value="0" min="0" max="59" />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <input type="text" class="form-control text-center" id="timerName" placeholder="Timer name (e.g. Rice, Sauce)" />
+            </div>
+
+            <div class="timer-controls">
+              <button class="btn btn-success btn-lg" id="startTimerBtn">
+                <i class="bi bi-play-fill"></i> Start
+              </button>
+              <button class="btn btn-warning btn-lg" id="pauseTimerBtn" disabled>
+                <i class="bi bi-pause-fill"></i> Pause
+              </button>
+              <button class="btn btn-danger btn-lg" id="resetTimerBtn">
+                <i class="bi bi-stop-fill"></i> Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="form-card">
+            <h5 class="form-card-title"><i class="bi bi-collection"></i> Quick Timers</h5>
+            <div class="row g-2" id="quickTimers">
+              <div class="col-6">
+                <button class="btn btn-outline-primary w-100 quick-timer-btn" data-minutes="2">
+                  ⏱ 2 min – Instant Noodles
+                </button>
+              </div>
+              <div class="col-6">
+                <button class="btn btn-outline-primary w-100 quick-timer-btn" data-minutes="5">
+                  ⏱ 5 min – Soft Boiled Egg
+                </button>
+              </div>
+              <div class="col-6">
+                <button class="btn btn-outline-primary w-100 quick-timer-btn" data-minutes="10">
+                  ⏱ 10 min – Pasta / Ramen
+                </button>
+              </div>
+              <div class="col-6">
+                <button class="btn btn-outline-primary w-100 quick-timer-btn" data-minutes="15">
+                  ⏱ 15 min – Basmati Rice
+                </button>
+              </div>
+              <div class="col-6">
+                <button class="btn btn-outline-primary w-100 quick-timer-btn" data-minutes="20">
+                  ⏱ 20 min – Dal / Lentils
+                </button>
+              </div>
+              <div class="col-6">
+                <button class="btn btn-outline-primary w-100 quick-timer-btn" data-minutes="25">
+                  ⏱ 25 min – Chicken Curry
+                </button>
+              </div>
+              <div class="col-6">
+                <button class="btn btn-outline-primary w-100 quick-timer-btn" data-minutes="45">
+                  ⏱ 45 min – Biryani
+                </button>
+              </div>
+              <div class="col-6">
+                <button class="btn btn-outline-primary w-100 quick-timer-btn" data-minutes="60">
+                  ⏱ 60 min – Slow Cook
+                </button>
+              </div>
+            </div>
+
+            <hr />
+            <h5 class="form-card-title mt-3"><i class="bi bi-list-ol"></i> Active Timers</h5>
+            <div id="activeTimersList">
+              <p class="text-muted small">No active timers. Start one above!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── VIEW: PROFILE ── -->
+  <section class="view" id="view-profile">
+    <div class="content-panel">
+      <div class="panel-header">
+        <h2><i class="bi bi-person-circle"></i> My Profile</h2>
+        <p>Customize SmartChef AI for your personal cooking journey.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="profile-card text-center">
+            <div class="profile-avatar">
+              <i class="bi bi-person-circle"></i>
+            </div>
+            <h4 id="profile-display-name">Home Cook</h4>
+            <p class="text-muted small">SmartChef AI Member</p>
+            <div class="stats-row">
+              <div class="stat-item">
+                <div class="stat-num" id="stat-recipes">0</div>
+                <div class="stat-lbl">Recipes</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num" id="stat-chats">0</div>
+                <div class="stat-lbl">Chats</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num" id="stat-plans">0</div>
+                <div class="stat-lbl">Plans</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="form-card">
+            <h5 class="form-card-title"><i class="bi bi-person-gear"></i> Preferences</h5>
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label">Your Name</label>
+                <input type="text" class="form-control" id="pref-name" placeholder="Enter your name" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Skill Level</label>
+                <select class="form-select" id="pref-skill">
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Default Diet</label>
+                <select class="form-select" id="pref-diet">
+                  <option value="none">No Restriction</option>
+                  <option value="vegetarian">Vegetarian</option>
+                  <option value="vegan">Vegan</option>
+                  <option value="jain">Jain</option>
+                  <option value="gluten_free">Gluten-Free</option>
+                  <option value="keto">Keto</option>
+                  <option value="diabetic_friendly">Diabetic-Friendly</option>
+                  <option value="high_protein">High-Protein</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Favorite Cuisine</label>
+                <select class="form-select" id="pref-cuisine">
+                  <option value="any">Any</option>
+                  <option value="Indian" selected>Indian</option>
+                  <option value="Mediterranean">Mediterranean</option>
+                  <option value="Italian">Italian</option>
+                  <option value="Asian">Asian</option>
+                  <option value="Mexican">Mexican</option>
+                  <option value="American">American</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Daily Calorie Goal</label>
+                <input type="number" class="form-control" id="pref-calories" value="2000" min="1000" max="5000" />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Default Servings</label>
+                <input type="number" class="form-control" id="pref-servings" value="2" min="1" max="10" />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Known Allergies</label>
+                <input type="text" class="form-control" id="pref-allergies" placeholder="e.g. peanuts, shellfish, dairy" />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Disliked Ingredients</label>
+                <input type="text" class="form-control" id="pref-dislikes" placeholder="e.g. cilantro, mushrooms, olives" />
+              </div>
+            </div>
+            <button class="btn btn-primary mt-4" id="saveProfileBtn">
+              <i class="bi bi-save-fill"></i> Save Preferences
+            </button>
+            <div class="alert alert-success mt-3 d-none" id="profileSaveAlert">
+              ✅ Preferences saved! Chef {{ agent_name }} will now personalize your experience.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end .main-wrapper -->
+
+<!-- Toast Notification -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 9999">
+  <div id="appToast" class="toast align-items-center text-bg-dark border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastBody">Message here</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay d-none" id="loadingOverlay">
+  <div class="loading-spinner">
+    <div class="spinner-border text-light" role="status"></div>
+    <p id="loadingText">Chef {{ agent_name }} is thinking...</p>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Marked.js for markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+<!-- App JS -->
+<script src="/static/js/app.js"></script>
+<script>
+  // Pass Flask template variables to JS
+  window.SMARTCHEF = {
+    agentName: "{{ agent_name }}",
+    greeting:  "{{ greeting }}",
+    appName:   "{{ app_name }}"
+  };
+</script>
+</body>
+</html>

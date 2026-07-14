@@ -1,0 +1,16 @@
+# ============================================================
+#  SmartChef AI – Python Dependencies
+# ============================================================
+#
+# Python 3.12+ / 3.14 compatible
+#   ibm-watsonx-ai 1.5.x dropped the hard pandas<2 constraint.
+#   pandas 2.2+ ships pre-built wheels for Python 3.9–3.14,
+#   so no source-compilation is needed.
+#
+flask==3.0.3
+python-dotenv==1.0.1
+ibm-watsonx-ai==1.5.14
+requests==2.32.3
+gunicorn==22.0.0
+flask-cors==4.0.1
+pandas>=2.3.3
